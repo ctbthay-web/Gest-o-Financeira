@@ -20,6 +20,7 @@ export default function Sales() {
   const [address, setAddress] = useState('');
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedTax, setSelectedTax] = useState<string>('');
+  const [status, setStatus] = useState<'pending'|'paid'>('paid');
 
   const loadData = async () => {
     try {
@@ -75,6 +76,7 @@ export default function Sales() {
     setDueDate(sale.due_date ? format(new Date(new Date(sale.due_date).getTime() + new Date().getTimezoneOffset() * 60000), 'yyyy-MM-dd') : '');
     setAddress(sale.address || '');
     setDate(format(new Date(new Date(sale.date).getTime() + new Date().getTimezoneOffset() * 60000), 'yyyy-MM-dd'));
+    setStatus(sale.status || 'paid');
     
     // Automatically match the tax if there is exactly 1 tax applied, otherwise leave blank to let user choose
     if (sale.taxes_applied && sale.taxes_applied.length === 1) {
@@ -98,6 +100,7 @@ export default function Sales() {
     setAddress('');
     setDate(format(new Date(), 'yyyy-MM-dd'));
     setSelectedTax('');
+    setStatus('paid');
     setErrorMsg('');
   };
 
@@ -135,7 +138,8 @@ export default function Sales() {
           due_date: dueDate || null,
           address: address || null,
           date: date,
-          taxes_applied: taxesApplied
+          taxes_applied: taxesApplied,
+          status: status
         });
       } else {
         await createSale({
@@ -147,7 +151,8 @@ export default function Sales() {
           due_date: dueDate || null,
           address: address || null,
           date: date,
-          taxes_applied: taxesApplied
+          taxes_applied: taxesApplied,
+          status: status
         });
       }
       
@@ -269,6 +274,18 @@ export default function Sales() {
             </div>
 
             <div className="lg:col-span-1">
+              <label className="block text-[13px] font-medium text-slate-500 mb-1">Status de Pagamento</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as 'pending' | 'paid')}
+                className="appearance-none block w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm bg-white cursor-pointer"
+              >
+                <option value="paid">Pago (Recebido)</option>
+                <option value="pending">Pendente (A Receber)</option>
+              </select>
+            </div>
+            
+            <div className="lg:col-span-1">
               <label className="block text-[13px] font-medium text-slate-500 mb-1">Taxa Aplicada da Plataforma</label>
               <select
                 value={selectedTax}
@@ -323,6 +340,7 @@ export default function Sales() {
                   <th className="bg-slate-50 px-4 py-3 text-xs uppercase text-slate-500 tracking-wider font-semibold">Vencimento</th>
                   <th className="bg-slate-50 px-4 py-3 text-xs uppercase text-slate-500 tracking-wider font-semibold">Cliente</th>
                   <th className="bg-slate-50 px-4 py-3 text-xs uppercase text-slate-500 tracking-wider font-semibold">Descrição</th>
+                  <th className="bg-slate-50 px-4 py-3 text-xs uppercase text-slate-500 tracking-wider font-semibold">Status</th>
                   <th className="bg-slate-50 px-4 py-3 text-xs uppercase text-slate-500 tracking-wider font-semibold">Bruto</th>
                   <th className="bg-slate-50 px-4 py-3 text-xs uppercase text-slate-500 tracking-wider font-semibold">Taxas</th>
                   <th className="bg-slate-50 px-4 py-3 text-xs uppercase text-slate-500 tracking-wider font-semibold">Líquido</th>
@@ -348,6 +366,13 @@ export default function Sales() {
                       </td>
                       <td className="px-4 py-3 border-b border-slate-100 text-[13px] font-bold text-slate-800">{sale.client || '-'}</td>
                       <td className="px-4 py-3 border-b border-slate-100 text-[13px] font-medium text-slate-600">{sale.description}</td>
+                      <td className="px-4 py-3 border-b border-slate-100 text-[13px] font-medium text-slate-600">
+                        {sale.status === 'pending' ? (
+                          <span className="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap">A Receber</span>
+                        ) : (
+                          <span className="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap">Recebido</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 border-b border-slate-100 text-[13px] text-slate-800 whitespace-nowrap font-mono">
                         {sale.gross_amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                       </td>

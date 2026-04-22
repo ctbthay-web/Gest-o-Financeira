@@ -26,6 +26,7 @@ export interface Sale {
   address?: string | null;
   date: string;
   taxes_applied: { name: string; percentage: number }[];
+  status?: 'pending' | 'paid';
 }
 
 
