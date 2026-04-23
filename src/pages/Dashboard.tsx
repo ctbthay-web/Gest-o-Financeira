@@ -135,6 +135,21 @@ export default function Dashboard() {
       }));
   }, [filteredData.expenses]);
 
+  const topComparisonData = useMemo(() => {
+    const maxLen = Math.max(topSales.length, topExpenses.length);
+    const data = [];
+    for (let i = 0; i < maxLen; i++) {
+        data.push({
+            rank: `${i + 1}º`,
+            receita: topSales[i]?.value || 0,
+            receita_nome: topSales[i]?.name || '-',
+            despesa: topExpenses[i]?.value || 0,
+            despesa_nome: topExpenses[i]?.name || '-',
+        });
+    }
+    return data;
+  }, [topSales, topExpenses]);
+
   if (loading) {
     return <div className="animate-pulse flex p-8 text-slate-500">Carregando métricas do negócio...</div>;
   }
@@ -316,8 +331,54 @@ export default function Dashboard() {
               </div>
             )}
 
+            {/* Bar Chart Unified: Comparison Top Receitas vs Top Despesas */}
+            {typeFilter === 'all' && topComparisonData.length > 0 && (
+              <div className="bg-white p-5 rounded-xl border border-slate-200">
+                <h3 className="text-lg font-bold text-gray-900 mb-6">Maiores Receitas vs Maiores Despesas</h3>
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={topComparisonData} margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+                      <XAxis dataKey="rank" axisLine={false} tickLine={false} tick={{fill: '#6b7280', fontSize: 12}} dy={10} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#6b7280', fontSize: 11}} tickFormatter={(value) => value.toLocaleString('pt-BR', { notation: "compact", compactDisplay: "short" })} width={50} />
+                      <Tooltip 
+                        cursor={{fill: '#f3f4f6'}}
+                        content={({ active, payload }) => {
+                           if (active && payload && payload.length) {
+                             const rankPos = payload[0].payload.rank;
+                             return (
+                               <div className="bg-white p-3 border border-slate-200 shadow-md rounded-lg text-[13px]">
+                                 <p className="font-bold text-slate-800 mb-2">{rankPos} Posição</p>
+                                 <div className="flex flex-col gap-1">
+                                   {payload.map((p: any, idx: number) => {
+                                      const isReceita = p.dataKey === 'receita';
+                                      const colorClass = isReceita ? 'text-emerald-600' : 'text-red-500';
+                                      const nome = isReceita ? p.payload.receita_nome : p.payload.despesa_nome;
+                                      return (
+                                        <div key={idx} className="flex justify-between gap-4">
+                                          <span className={`${colorClass} font-medium break-words shrink`}>{nome}:</span>
+                                          <span className="text-slate-800 font-bold ml-auto">{p.value?.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                                        </div>
+                                      );
+                                   })}
+                                 </div>
+                               </div>
+                             );
+                           }
+                           return null;
+                        }}
+                      />
+                      <Legend verticalAlign="bottom" height={36} iconType="circle" />
+                      <Bar dataKey="receita" name="Receita Líquida" fill="#10b981" radius={[4, 4, 0, 0]} barSize={20} />
+                      <Bar dataKey="despesa" name="Despesa" fill="#ef4444" radius={[4, 4, 0, 0]} barSize={20} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+
             {/* Bar Chart 1: Top Despesas */}
-            {(typeFilter === 'all' || typeFilter === 'expense') && topExpenses.length > 0 && (
+            {typeFilter === 'expense' && topExpenses.length > 0 && (
               <div className="bg-white p-5 rounded-xl border border-slate-200">
                 <h3 className="text-lg font-bold text-gray-900 mb-6">Maiores Despesas Ocorridas</h3>
                 <div className="h-64 w-full">
@@ -338,9 +399,9 @@ export default function Dashboard() {
             )}
 
             {/* Bar Chart 2: Top Receitas */}
-            {(typeFilter === 'income') && topSales.length > 0 && (
+            {typeFilter === 'income' && topSales.length > 0 && (
               <div className="bg-white p-5 rounded-xl border border-slate-200">
-                <h3 className="text-lg font-bold text-gray-900 mb-6">Maiores Entradas Liquídas</h3>
+                <h3 className="text-lg font-bold text-gray-900 mb-6">Maiores Entradas Líquidas</h3>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={topSales} layout="vertical" margin={{ top: 0, right: 30, left: 20, bottom: 0 }}>

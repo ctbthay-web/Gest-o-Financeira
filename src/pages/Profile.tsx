@@ -45,6 +45,9 @@ export default function Profile() {
 
       if (error) throw error;
       setMessage('Perfil atualizado com sucesso!');
+      if (logoUrl) {
+         localStorage.setItem('company_logo', logoUrl);
+      }
     } catch (err: any) {
       console.error(err);
       setMessage(`Erro ao atualizar: ${err.message || 'Verifique sua conexão.'}`);

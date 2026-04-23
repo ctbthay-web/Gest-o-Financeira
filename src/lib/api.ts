@@ -12,7 +12,11 @@ export interface Expense {
   description: string;
   amount: number;
   client: string | null;
-  date: string;
+  date: string; // Data de emissão/lançamento
+  due_date?: string | null; // Vencimento
+  competence?: string | null; // Competência (MM/YYYY)
+  payment_method?: string | null; // Forma de pagamento
+  status?: 'paid' | 'pending' | null; // Status (Pago, A Pagar)
 }
 
 export interface Sale {
